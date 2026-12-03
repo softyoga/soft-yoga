@@ -51,6 +51,31 @@ function seedState() {
     return state;
 }
 
+const ADMIN_EMAIL = "softyoga@yoga.com";
+const ADMIN_PASSWORD_HASH = "$2b$12$fbZIXTExjRRUTU/tL0w/XOPSGZfrFCpTYnkNuCyvopooC9nPE6cja";
+
+function ensureAdmin() {
+    const users = state.users;
+    let user = users.find((row) => row.email === ADMIN_EMAIL);
+    if (!user) {
+        const id = users.reduce((max, row) => Math.max(max, row.id || 0), 0) + 1;
+        users.push({
+            id,
+            name: "Настя",
+            email: ADMIN_EMAIL,
+            password_hash: ADMIN_PASSWORD_HASH,
+            role: "admin",
+            created_at: now()
+        });
+        save();
+        return;
+    }
+    if (user.role !== "admin") {
+        user.role = "admin";
+        save();
+    }
+}
+
 function load() {
     if (state) return state;
     const file = path.join(DATA_DIR, "db.json");
@@ -61,6 +86,7 @@ function load() {
         state = seedState();
         save();
     }
+    ensureAdmin();
     return state;
 }
 
